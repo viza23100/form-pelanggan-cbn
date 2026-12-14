@@ -586,9 +586,9 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
             <tr><td>Biaya Tambahan - <i>additional charges</i></td><td class="v" id="costTambahan"></td></tr>
             <tr><td class="sub">Biaya Services - <i>service charges</i></td><td class="v" id="costServices"></td></tr>
             <tr><td class="sub">Biaya Add Ons - <i>add ons charges</i></td><td class="v" id="costAddOns"></td></tr>
-            <tr><td class="sub">Biaya Perangkat - <i>device charges</i></td><td class="v"></td></tr>
+            <tr><td class="sub">Biaya Perangkat - <i>device charges</i></td><td class="v" id="costPerangkat"></td></tr>
             <tr><td>Biaya Lainnya - <i>other charges</i></td><td class="v" id="costLainnya"></td></tr>
-            <tr><td>PPN 11% - <i>VAT 11%</i></td><td class="v"></td></tr>
+            <tr><td>PPN 11% - <i>VAT 11%</i></td><td class="v" id="costPpn"></td></tr>
             <tr><td class="total-lab">TOTAL</td><td class="v total-v" id="costTotal"></td></tr>
           </table>
           <div class="pay-note">Pelanggan <b>WAJIB</b> melakukan pembayaran melalui metode pembayaran resmi CBN yang tertera di <u>https://www.cbn.id/id/support/tagihan-dan-pembayaran</u><br>
@@ -779,9 +779,12 @@ function sync(){
   setText("sMbps1", jenis==="CBN Fiber"?mbps:"");
   setText("sMbps2", jenis==="CBN Fiber Safe"?mbps:"");
   setText("sMbps3", jenis==="CBN Fiber Pro"?mbps:"");
+  /* Nilai rincian biaya ditulis berurutan rapat antar baris, tanpa baris/
+     paragraf kosong di antaranya (seperti contoh Fiber 20). Jadi nilai
+     berikutnya langsung di baris bawahnya, bukan melompat mengikuti label. */
   var COSTS = {
-    "20":  {pemasangan:"",        paket:"169.000", tambahan:"Disc 10%", services:"(152.100)", addOns:"Adm 5.000",   lainnya:"PPN 11%", total:"174.381"},
-    "100": {pemasangan:"229.000", paket:"",        tambahan:"Disc 10%", services:"",          addOns:"Admin 5.000", lainnya:"PPN 11%", total:"204.351"}
+    "20":  {pemasangan:"",        paket:"169.000",  tambahan:"Disc 10%",    services:"(152.100)", addOns:"Adm 5.000", perangkat:"PPN 11%", lainnya:"", ppn:"", total:"174.381"},
+    "100": {pemasangan:"229.000", paket:"Disc 10%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"204.351"}
   };
   var cost = jenis==="CBN Fiber" ? (COSTS[String(mbps)] || null) : null;
   setText("costPemasangan", cost ? cost.pemasangan : "");
@@ -789,7 +792,9 @@ function sync(){
   setText("costTambahan", cost ? cost.tambahan : "");
   setText("costServices", cost ? cost.services : "");
   setText("costAddOns", cost ? cost.addOns : "");
+  setText("costPerangkat", cost ? cost.perangkat : "");
   setText("costLainnya", cost ? cost.lainnya : "");
+  setText("costPpn", cost ? cost.ppn : "");
   setText("costTotal", cost ? cost.total : "");
   ck("ckAddon1", $("addon1").checked); ck("ckAddon2", $("addon2").checked); ck("ckAddon3", $("addon3").checked);
   ck("ckAddonLain", !!val("addonLain")); setText("sAddonLain", val("addonLain"));
