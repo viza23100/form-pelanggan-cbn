@@ -456,7 +456,6 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
       <h2><span class="no">✓</span> Kirim / Unduh</h2>
       <p class="sub">Cek dulu lembar form di samping (di HP: tab “Lembar Form”), lalu pilih cara kirim.</p>
       <div class="actions">
-        <button class="btn wa wide" type="button" id="btnWA">💬 Kirim ke WhatsApp Sales</button>
         <button class="btn primary" type="button" id="btnJpg">⬇️ Unduh Lembar (JPG)</button>
         <button class="btn primary" type="button" id="btnPdf">⬇️ Unduh Lembar (PDF)</button>
         <button class="btn" type="button" id="btnCopy">📋 Salin Teks Data</button>
@@ -1208,7 +1207,7 @@ $("btnConfirmReset").addEventListener("click",function(){
 });
 
 /* ---------- wiring ---------- */
-["btnWA","btnWA2","btnWA3"].forEach(function(id){ $(id).addEventListener("click",sendWA); });
+["btnWA2","btnWA3"].forEach(function(id){ $(id).addEventListener("click",sendWA); });
 ["btnJpg","btnJpg2"].forEach(function(id){ $(id).addEventListener("click",downloadJpg); });
 ["btnPdf","btnPdf2"].forEach(function(id){ $(id).addEventListener("click",downloadPdf); });
 $("btnCopy").addEventListener("click",copyText);
