@@ -101,7 +101,7 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 .qty{display:flex;align-items:center;gap:10px}
 .qty input{width:84px;text-align:center}
 .sigwrap{border:1.5px dashed var(--line);border-radius:14px;background:#fff;overflow:hidden}
-#sigpad{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
+#sigpad,#sigpadSales{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
 .sigbar{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px}
 .btn{min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);
   font-weight:800;font-size:15px;padding:10px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -287,6 +287,10 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 #sheet .signame{min-height:14px}
 #sheet .sigrow{grid-template-columns:1fr 1fr 1.12fr 124px}
 #sheet .kan-cell .form-code{font-size:7.3px;letter-spacing:-.2px}
+/* TTD hasil gambar (pelanggan & sales): tengah di kolomnya, kaki tanda tangan pas di garis atas nama */
+#sheet .sigbox img.drawn-sig{left:0;right:0;margin:0 auto;bottom:-1px;height:auto;max-width:none}
+/* TTD sales sebesar TTD Pak Rocky (86px), ekornya menyilang nama sales */
+#sheet .sigbox img.drawn-sig.sales-sig{bottom:-16px}
 .capturing #sheet{transform:none !important}
 
 /* ---------- sticky bar / modal / toast ---------- */
@@ -420,10 +424,15 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 
     <section class="card">
       <h2><span class="no">5</span> Tanda Tangan</h2>
-      <p class="sub">Tanda tangan pelanggan digambar langsung pakai jari di kotak bawah ini.</p>
+      <p class="sub">Gambar tanda tangan pakai jari di kotaknya masing-masing — hasilnya langsung pas di kolomnya di lembar form.</p>
+      <label class="f">Tanda tangan pelanggan</label>
       <div class="sigwrap"><canvas id="sigpad" width="900" height="340"></canvas></div>
-      <div class="sigbar"><span class="hint" style="margin:0">Gambar tanda tangan di kotak putih.</span>
-        <button class="btn small" type="button" id="btnClearSig">Hapus tanda tangan</button></div>
+      <div class="sigbar"><span class="hint" style="margin:0">Tanda tangan pelanggan, tampil di kolom pelanggan.</span>
+        <button class="btn small" type="button" id="btnClearSig">Hapus</button></div>
+      <label class="f" style="margin-top:16px">Tanda tangan sales</label>
+      <div class="sigwrap"><canvas id="sigpadSales" width="900" height="340"></canvas></div>
+      <div class="sigbar"><span class="hint" style="margin:0">Tanda tangan sales, tampil besar di kolom sales di atas nama sales.</span>
+        <button class="btn small" type="button" id="btnClearSigSales">Hapus</button></div>
       <div class="grid" style="margin-top:14px">
         <div><label class="f" for="namaSales">Nama sales</label>
           <input type="text" id="namaSales" placeholder="Diisi sales"></div>
@@ -610,10 +619,10 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 
       <div class="optline" style="margin-top:5px">Tanggal - <i>date</i> : <span class="dotted" style="display:inline-flex;width:150px"></span></div>
       <div class="sigrow">
-        <div><div class="sigbox"><img id="sSigImg" alt="" style="display:none"></div>
+        <div><div class="sigbox"><img id="sSigImg" class="drawn-sig" alt="" style="display:none"></div>
           <div class="signame" id="sNamaPelanggan"></div>
           <div class="siglab">Tanda tangan pelanggan - <i>customer signature</i></div></div>
-        <div><div class="sigbox"></div>
+        <div><div class="sigbox"><img id="sSigImgSales" class="drawn-sig sales-sig" alt="" style="display:none"></div>
           <div class="signame" id="sNamaSales"></div>
           <div class="siglab">Tanda tangan sales - <i>sales signature</i></div></div>
         <div><div class="sigbox spv">
@@ -804,32 +813,68 @@ function validate(showAll){
   return !firstBad;
 }
 
-/* ---------- signature pad ---------- */
-var pad=$("sigpad"), ctx=pad.getContext("2d"), drawing=false, hasSig=false;
-ctx.lineWidth=3.4; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#101c2c";
-function padPos(e){
-  var r=pad.getBoundingClientRect();
-  return {x:(e.clientX-r.left)*pad.width/r.width, y:(e.clientY-r.top)*pad.height/r.height};
+/* ---------- signature pads (pelanggan & sales) ---------- */
+/* Hasil gambar di-crop rapat ke tintanya lalu ditengahkan di kolomnya,
+   jadi tanda tangan tidak melayang ke kiri/atas gara-gara sisa ruang kosong di kotak gambar. */
+function trimSignature(pad){
+  var w=pad.width, h=pad.height;
+  var data=pad.getContext("2d").getImageData(0,0,w,h).data;
+  var minX=w, minY=h, maxX=-1, maxY=-1;
+  for(var y=0;y<h;y++){
+    var row=y*w;
+    for(var x=0;x<w;x++){
+      if(data[(row+x)*4+3]>0){
+        if(x<minX)minX=x; if(x>maxX)maxX=x;
+        if(y<minY)minY=y; if(y>maxY)maxY=y;
+      }
+    }
+  }
+  if(maxX<0) return null;
+  var padPx=8;
+  minX=Math.max(0,minX-padPx); minY=Math.max(0,minY-padPx);
+  maxX=Math.min(w-1,maxX+padPx); maxY=Math.min(h-1,maxY+padPx);
+  var cw=maxX-minX+1, ch=maxY-minY+1;
+  var out=document.createElement("canvas"); out.width=cw; out.height=ch;
+  out.getContext("2d").drawImage(pad,minX,minY,cw,ch,0,0,cw,ch);
+  return {src:out.toDataURL("image/png"), w:cw, h:ch};
 }
-pad.addEventListener("pointerdown",function(e){
-  drawing=true; pad.setPointerCapture(e.pointerId);
-  var p=padPos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); e.preventDefault();
-});
-pad.addEventListener("pointermove",function(e){
-  if(!drawing) return;
-  var p=padPos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); hasSig=true; e.preventDefault();
-});
-function endDraw(){
-  if(!drawing) return; drawing=false;
-  if(hasSig){ var img=$("sSigImg"); img.src=pad.toDataURL("image/png"); img.style.display="block"; }
+function makeSigPad(padId, imgId, clearId, maxW, maxH, label){
+  var pad=$(padId), ctx=pad.getContext("2d"), drawing=false, hasSig=false;
+  ctx.lineWidth=3.4; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#101c2c";
+  function padPos(e){
+    var r=pad.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*pad.width/r.width, y:(e.clientY-r.top)*pad.height/r.height};
+  }
+  pad.addEventListener("pointerdown",function(e){
+    drawing=true; pad.setPointerCapture(e.pointerId);
+    var p=padPos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); e.preventDefault();
+  });
+  pad.addEventListener("pointermove",function(e){
+    if(!drawing) return;
+    var p=padPos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); hasSig=true; e.preventDefault();
+  });
+  function endDraw(){
+    if(!drawing) return; drawing=false;
+    if(!hasSig) return;
+    var trimmed=trimSignature(pad);
+    if(!trimmed) return;
+    var img=$(imgId);
+    var scale=Math.min(maxW/trimmed.w, maxH/trimmed.h);
+    img.style.width=Math.round(trimmed.w*scale)+"px";
+    img.style.height=Math.round(trimmed.h*scale)+"px";
+    img.src=trimmed.src; img.style.display="block";
+  }
+  pad.addEventListener("pointerup",endDraw);
+  pad.addEventListener("pointercancel",endDraw);
+  $(clearId).addEventListener("click",function(){
+    ctx.clearRect(0,0,pad.width,pad.height); hasSig=false;
+    var img=$(imgId); img.style.display="none"; img.removeAttribute("src");
+    toast(label+" dihapus.");
+  });
 }
-pad.addEventListener("pointerup",endDraw);
-pad.addEventListener("pointercancel",endDraw);
-$("btnClearSig").addEventListener("click",function(){
-  ctx.clearRect(0,0,pad.width,pad.height); hasSig=false;
-  $("sSigImg").style.display="none"; $("sSigImg").removeAttribute("src");
-  toast("Tanda tangan dihapus.");
-});
+/* Pelanggan: pas di atas namanya. Sales: sebesar TTD Pak Rocky (86px) di kolom sales. */
+makeSigPad("sigpad","sSigImg","btnClearSig",150,32,"Tanda tangan pelanggan");
+makeSigPad("sigpadSales","sSigImgSales","btnClearSigSales",168,86,"Tanda tangan sales");
 
 /* ---------- message / actions ---------- */
 function tglIndo(v){
@@ -984,6 +1029,7 @@ $("btnConfirmReset").addEventListener("click",function(){
   panelInput.reset();
   document.querySelector('input[name="jenis"][value="CBN Fiber"]').checked=true;
   $("btnClearSig").click();
+  $("btnClearSigSales").click();
   sync(); showPanel("input");
   toast("Form dikosongkan.");
 });
