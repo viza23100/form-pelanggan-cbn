@@ -692,7 +692,7 @@ var PACKAGES = [
   {mbps:100, boost:200, price:204351, best:true},
   {mbps:150, boost:300, price:221661},
   {mbps:200, boost:400, price:325392},
-  {mbps:300, boost:500, price:382502}
+  {mbps:300, boost:500, price:386502}
 ];
 var $ = function(id){ return document.getElementById(id); };
 function val(id){ var e=$(id); return e ? e.value.trim() : ""; }
@@ -784,7 +784,10 @@ function sync(){
      berikutnya langsung di baris bawahnya, bukan melompat mengikuti label. */
   var COSTS = {
     "20":  {pemasangan:"",        paket:"169.000",  tambahan:"Disc 10%",    services:"(152.100)", addOns:"Adm 5.000", perangkat:"PPN 11%", lainnya:"", ppn:"", total:"174.381"},
-    "100": {pemasangan:"229.000", paket:"Disc 10%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"204.351"}
+    "100": {pemasangan:"199.000", paket:"Disc 10%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"204.351"},
+    "150": {pemasangan:"229.000", paket:"Disc 10%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"221.661"},
+    "200": {pemasangan:"339.000", paket:"Disc 10%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"325.392"},
+    "300": {pemasangan:"429.000", paket:"Disc 10%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"386.502"}
   };
   var cost = jenis==="CBN Fiber" ? (COSTS[String(mbps)] || null) : null;
   setText("costPemasangan", cost ? cost.pemasangan : "");
