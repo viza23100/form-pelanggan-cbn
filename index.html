@@ -101,7 +101,7 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 .qty{display:flex;align-items:center;gap:10px}
 .qty input{width:84px;text-align:center}
 .sigwrap{border:1.5px dashed var(--line);border-radius:14px;background:#fff;overflow:hidden}
-#sigpad,#sigpadSales{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
+#sigpadSales{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair}
 .sigbar{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px}
 .btn{min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);
   font-weight:800;font-size:15px;padding:10px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -287,7 +287,7 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 #sheet .signame{min-height:14px}
 #sheet .sigrow{grid-template-columns:1fr 1fr 1.12fr 124px}
 #sheet .kan-cell .form-code{font-size:7.3px;letter-spacing:-.2px}
-/* TTD hasil gambar (pelanggan & sales): BESAR setinggi TTD Pak Rocky (74px) dan
+/* TTD hasil gambar (sales): BESAR setinggi TTD Pak Rocky (74px) dan
    terpusat di atas nama masing-masing. Posisi kiri dihitung eksplisit dalam px
    oleh JS (bukan margin:auto) supaya hasil JPG/PDF (html2canvas) juga persis
    di tengah, tidak bergeser ke pinggir. */
@@ -440,13 +440,9 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
     </section>
 
     <section class="card">
-      <h2><span class="no">5</span> Tanda Tangan</h2>
-      <p class="sub">Gambar tanda tangan pakai jari di kotaknya masing-masing — hasilnya langsung pas di kolomnya di lembar form.</p>
-      <label class="f">Tanda tangan pelanggan</label>
-      <div class="sigwrap"><canvas id="sigpad" width="900" height="340"></canvas></div>
-      <div class="sigbar"><span class="hint" style="margin:0">Tanda tangan pelanggan, tampil besar di kolom pelanggan di atas namanya.</span>
-        <button class="btn small" type="button" id="btnClearSig">Hapus</button></div>
-      <label class="f" style="margin-top:16px">Tanda tangan sales</label>
+      <h2><span class="no">5</span> Tanda Tangan Sales</h2>
+      <p class="sub">Gambar tanda tangan sales pakai jari di kotaknya — hasilnya langsung pas di kolom sales di lembar form.</p>
+      <label class="f">Tanda tangan sales</label>
       <div class="sigwrap"><canvas id="sigpadSales" width="900" height="340"></canvas></div>
       <div class="sigbar"><span class="hint" style="margin:0">Tanda tangan sales, tampil besar di kolom sales di atas nama sales.</span>
         <button class="btn small" type="button" id="btnClearSigSales">Hapus</button></div>
@@ -636,7 +632,7 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 
       <div class="optline" style="margin-top:5px">Tanggal - <i>date</i> : <span class="dotted" style="display:inline-flex;width:150px"></span></div>
       <div class="sigrow">
-        <div><div class="sigbox"><img id="sSigImg" class="drawn-sig" alt="" style="display:none"></div>
+        <div><div class="sigbox"></div>
           <div class="signame" id="sNamaPelanggan"></div>
           <div class="siglab">Tanda tangan pelanggan - <i>customer signature</i></div></div>
         <div><div class="sigbox"><img id="sSigImgSales" class="drawn-sig sales-sig" alt="" style="display:none"></div>
@@ -843,7 +839,7 @@ function validate(showAll){
   return !firstBad;
 }
 
-/* ---------- signature pads (pelanggan & sales) ---------- */
+/* ---------- signature pad (sales) ---------- */
 /* Goresan disimpan sebagai titik-titik, lalu digambar ulang pada ukuran akhir
    di lembar. Dengan begitu ukuran DAN ketebalan tinta selalu sama seperti
    TTD Pak Rocky (tinggi 74px, tebal goresan ±2,6px di lembar), berapa pun
@@ -887,8 +883,8 @@ function renderSignature(strokes){
   });
   return {src:out.toDataURL("image/png"), w:dw, h:dh};
 }
-/* Kedua TTD gambar ditampilkan BESAR setinggi TTD Pak Rocky (74px) dan terpusat
-   di atas nama masing-masing, sebesar apa pun gambar aslinya di kotak gambar
+/* TTD sales gambar ditampilkan BESAR setinggi TTD Pak Rocky (74px) dan terpusat
+   di atas nama sales, sebesar apa pun gambar aslinya di kotak gambar
    (digambar kecil di pojok pun tetap dibesarkan). Lebar dibatasi 206px supaya
    tanda tangan yang sangat lebar tidak menabrak kolom sebelah; pada batas itu
    tingginya tetap jauh lebih besar dari sebelumnya.
@@ -910,7 +906,6 @@ function layoutDrawnSig(img){
   img.style.margin = "0";
 }
 function layoutAllSigs(){
-  layoutDrawnSig($("sSigImg"));
   layoutDrawnSig($("sSigImgSales"));
 }
 function makeSigPad(padId, imgId, clearId, label){
@@ -950,7 +945,6 @@ function makeSigPad(padId, imgId, clearId, label){
     toast(label+" dihapus.");
   });
 }
-makeSigPad("sigpad","sSigImg","btnClearSig","Tanda tangan pelanggan");
 makeSigPad("sigpadSales","sSigImgSales","btnClearSigSales","Tanda tangan sales");
 
 /* ---------- message / actions ---------- */
@@ -1208,7 +1202,6 @@ $("btnConfirmReset").addEventListener("click",function(){
   $("modalReset").classList.remove("open");
   panelInput.reset();
   document.querySelector('input[name="jenis"][value="CBN Fiber"]').checked=true;
-  $("btnClearSig").click();
   $("btnClearSigSales").click();
   sync(); showPanel("input");
   toast("Form dikosongkan.");
