@@ -507,7 +507,7 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
       <div class="grid">
         <div class="full"><label class="f">Deskripsi (pratinjau)</label>
           <pre class="desc-preview" id="descPreview" aria-live="polite"></pre>
-          <div class="hint">Request Penarikan Fs, Pukul, Username, Password, dan STB tetap kosong untuk diisi manual. Kecepatan dari paket terpilih, add-on dari menu 4.</div></div>
+          <div class="hint">Request Penarikan Fs otomatis bulan + tahun berjalan (tanpa tanggal). Pukul, Username, Password, dan STB tetap kosong untuk diisi manual. Kecepatan dari paket terpilih, add-on dari menu 4.</div></div>
         <div class="full"><button class="btn primary" type="button" id="btnCopyDesc" style="width:100%">📋 Salin Deskripsi</button></div>
       </div>
     </section>
@@ -1082,6 +1082,11 @@ function selectedAddons(){
   if(val("addonLain")) addons.push(val("addonLain"));
   return addons;
 }
+function bulanTahunBerjalan(){
+  var bln=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  var d=new Date();
+  return bln[d.getMonth()]+" "+d.getFullYear();
+}
 function messageText(){
   var sep="---------------------------------";
   var lines=[];
@@ -1091,7 +1096,7 @@ function messageText(){
   lines.push("Alamat : "+alamatFull());
   lines.push("No. HP : "+val("hp"));
   lines.push("Email : "+val("email"));
-  lines.push("Request Penarikan Fs : ");
+  lines.push("Request Penarikan Fs : "+bulanTahunBerjalan());
   lines.push("Pukul :  ");
   lines.push(sep);
   lines.push("CBN Fiber Broadband   "+chosenMbps()+"   Mbps");
