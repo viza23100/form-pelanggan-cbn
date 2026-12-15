@@ -115,6 +115,9 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 .actions .wide{grid-column:1/-1}
 @media(max-width:480px){.actions{grid-template-columns:1fr}}
 .note{font-size:12.5px;color:var(--muted);line-height:1.55}
+.desc-preview{white-space:pre-wrap;word-break:break-word;margin:0;background:var(--field);
+  border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55}
 
 /* ---------- sheet (lembar form) ---------- */
 .panel-sheet{position:sticky;top:14px}
@@ -431,6 +434,8 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
         <div class="full"><label class="f" for="email">Alamat email <span class="req">*</span></label>
           <input type="email" id="email" autocomplete="email" placeholder="nama@email.com">
           <div class="err" id="err-email">Alamat email belum benar.</div></div>
+        <div class="full"><label class="f" for="hid">HID</label>
+          <input type="text" id="hid" autocomplete="off" spellcheck="false" placeholder="Homepass ID"></div>
       </div>
     </section>
 
@@ -497,12 +502,23 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
     </section>
 
     <section class="card">
+      <h2><span class="no">7</span> Deskripsi</h2>
+      <p class="sub">Nama, tanggal lahir, NIK, alamat, nomor HP, email, dan HID (di menu 2 Alamat Pemasangan) otomatis dari data di atas; CAE otomatis dari nama sales di menu 5. Susunannya terbentuk di pratinjau bawah dan dipakai persis untuk teks salinan + WhatsApp.</p>
+      <div class="grid">
+        <div class="full"><label class="f">Deskripsi (pratinjau)</label>
+          <pre class="desc-preview" id="descPreview" aria-live="polite"></pre>
+          <div class="hint">Request Penarikan Fs, Pukul, Username, Password, dan STB tetap kosong untuk diisi manual. Kecepatan dari paket terpilih, add-on dari menu 4.</div></div>
+        <div class="full"><button class="btn primary" type="button" id="btnCopyDesc" style="width:100%">📋 Salin Deskripsi</button></div>
+      </div>
+    </section>
+
+    <section class="card">
       <h2><span class="no">✓</span> Kirim / Unduh</h2>
       <p class="sub">Cek dulu lembar form di samping (di HP: tab “Lembar Form”), lalu pilih cara kirim.</p>
       <div class="actions">
         <button class="btn primary" type="button" id="btnJpg">⬇️ Unduh 2 Lembar (JPG)</button>
         <button class="btn primary" type="button" id="btnPdf">⬇️ Unduh 2 Lembar (PDF)</button>
-        <button class="btn" type="button" id="btnCopy">📋 Salin Teks Data</button>
+        <button class="btn" type="button" id="btnCopy">📋 Salin Deskripsi</button>
         <button class="btn" type="button" id="btnReset">🗑️ Kosongkan Form</button>
       </div>
       <p class="note" style="margin:12px 0 0">Data tidak tersimpan di aplikasi ini — data hanya terkirim saat Anda menekan tombol WhatsApp.</p>
@@ -886,6 +902,7 @@ function sync(){
   setText("sNamaSales", val("namaSales"));
   setText("sNamaUser", val("nama").toUpperCase());
   setText("sTanggalUser", tanggalSetujuText());
+  setText("descPreview", messageText());
   layoutAllSigs();
   updateProgress();
 }
@@ -1051,47 +1068,44 @@ function tglIndo(v){
   var d=new Date(+p[0],+p[1]-1,+p[2]);
   return hari[d.getDay()]+", "+(+p[2])+" "+bln[+p[1]-1]+" "+p[0];
 }
-function messageText(){
-  var lines=[];
-  lines.push("*FORMULIR PENDAFTARAN LAYANAN CBN*");
-  lines.push("");
-  lines.push("*Data Pelanggan*");
-  lines.push("Nama lengkap: "+val("nama"));
-  lines.push("Tempat/tanggal lahir: "+val("tempatLahir")+", "+tglIndo(val("tglLahir")));
-  lines.push("Nomor identitas (KTP): "+digits(val("ktp")));
-  lines.push("Jenis kelamin: "+radio("gender"));
-  if(val("telRumah")) lines.push("Telepon rumah: "+val("telRumah"));
-  lines.push("Telepon selular/WA: "+val("hp"));
-  lines.push("Email: "+val("email"));
-  lines.push("");
-  lines.push("*Alamat Pemasangan*");
-  lines.push(alamatFull());
-  lines.push("Status kepemilikan: "+radio("status"));
-  lines.push("");
-  lines.push("*Pilihan Paket*");
-  lines.push(radio("jenis")+" "+chosenMbps()+" Mbps");
-  var harga=chosenPrice();
-  if(harga) lines.push("Harga paket: "+rupiah(harga)+"/bulan");
+function tglLahirSlash(){
+  var v=val("tglLahir");
+  if(!v) return "";
+  var p=v.split("-");
+  return p.length===3 ? p[2]+"/"+p[1]+"/"+p[0] : "";
+}
+function selectedAddons(){
   var addons=[];
-  if($("addon1").checked) addons.push("CBN Fiber July 2026 Package 1 (15 & 20 Mbps) (1)");
-  if($("addon2").checked) addons.push("CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps) [1]");
-  if($("addon3").checked) addons.push("Trend Micro Maximum Security 1 Months – 1 Device (FREE) [1]");
+  if($("addon1").checked) addons.push("CBN Fiber July 2026 Package 1 (15 & 20 Mbps)");
+  if($("addon2").checked) addons.push("CBN Fiber July 2026 Package 2 (100, 150 & 200 Mbps)");
+  if($("addon3").checked) addons.push("Trend Micro Maximum Security 1 Months – 1 Device (FREE)");
   if(val("addonLain")) addons.push(val("addonLain"));
-  if(addons.length){
-    lines.push("");
-    lines.push("*Layanan Tambahan (Paket Add-on)*");
-    addons.forEach(function(a){ lines.push("- "+a); });
-  }
+  return addons;
+}
+function messageText(){
+  var sep="-----------------------------------------";
+  var lines=[];
+  lines.push("Fullname : "+val("nama"));
+  lines.push("Tgl Lahir : "+tglLahirSlash());
+  lines.push("NIK : "+digits(val("ktp")));
+  lines.push("Alamat : "+alamatFull());
+  lines.push("No. HP : "+val("hp"));
+  lines.push("Email : "+val("email"));
+  lines.push("Request Penarikan Fs : ");
+  lines.push("Pukul :  ");
+  lines.push(sep);
+  lines.push("CBN Fiber Broadband   "+chosenMbps()+"   Mbps");
+  lines.push(sep);
+  lines.push("Username : ");
+  lines.push("Password : ");
+  lines.push("STB : ");
+  lines.push("CAE : "+val("namaSales"));
+  lines.push("HID : "+val("hid"));
+  lines.push(sep);
+  selectedAddons().forEach(function(a){ lines.push(a); });
+  lines.push(sep);
   lines.push("");
-  lines.push("Saya menyatakan data di atas benar dan setuju dengan syarat & ketentuan berlangganan CBN.");
-  lines.push("");
-  lines.push("*Ketentuan Penyediaan Layanan CBN — Pasal 6 Penutupan Layanan*");
-  lines.push("Dengan ini saya menyatakan bahwa menerima dan bersedia untuk terikat pada seluruh ketentuan berlangganan yang telah di tetapkan CBN, termasuk minimum masa berlangganan 12 bulan, pemberitahuan tertulis selambat-lambatnya 14 hari sebelum tanggal pemutusan, dan biaya penalti sebesar Rp1.000.000,- apabila mengakhiri layanan sebelum 12 bulan.");
-  lines.push("Menyetujui");
-  lines.push("Nama: "+val("nama").toUpperCase());
-  lines.push("Tanggal: "+tanggalSetujuText());
-  lines.push("");
-  lines.push("Foto KTP & foto rumah saya lampirkan setelah pesan ini, beserta file 2 lembar (formulir pendaftaran + lembar Ketentuan Layanan bertanda tangan) hasil unduhan JPG/PDF.");
+  lines.push("Terimakasih");
   return lines.join("\n");
 }
 function sendWA(){
@@ -1101,8 +1115,8 @@ function sendWA(){
   toast("Membuka WhatsApp sales… lampirkan foto KTP, foto rumah, dan file 2 lembar hasil unduhan.");
 }
 function copyText(){
-  var text=messageText().replace(/\*/g,"");
-  function done(){ toast("Teks data tersalin."); }
+  var text=messageText();
+  function done(){ toast("Deskripsi tersalin."); }
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done,function(){ fallbackCopy(text); done(); });
   } else { fallbackCopy(text); done(); }
@@ -1337,7 +1351,7 @@ $("btnConfirmReset").addEventListener("click",function(){
 ["btnWA2","btnWA3"].forEach(function(id){ $(id).addEventListener("click",sendWA); });
 ["btnJpg","btnJpg2"].forEach(function(id){ $(id).addEventListener("click",downloadJpg); });
 ["btnPdf","btnPdf2"].forEach(function(id){ $(id).addEventListener("click",downloadPdf); });
-$("btnCopy").addEventListener("click",copyText);
+["btnCopy","btnCopyDesc"].forEach(function(id){ $(id).addEventListener("click",copyText); });
 panelInput.addEventListener("input",function(e){
   if(e.target.id==="ktp") e.target.value=digits(e.target.value);
   sync();
