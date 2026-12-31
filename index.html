@@ -785,7 +785,7 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 "use strict";
 var WA_SALES = "6285155488613"; // WhatsApp Bisnis sales CBN Palembang
 var PACKAGES = [
-  {mbps:20,  boost:40,  promoBoost:90, promo:189366, normal:193140, safeBoost:60,  safePromo:186702, safeNormal:214790},
+  {mbps:20,  boost:40,  promoBoost:90, promo:189366, normal:193140, safeBoost:60,  safePromoBoost:90, safePromo:186702, safeNormal:214790},
   {mbps:100, boost:200, promo:204351, normal:226440, safeBoost:250, safePromo:200022, safeNormal:248090, best:true},
   {mbps:150, boost:300, promo:221612, normal:259740, safeBoost:350, safePromo:226662, safeNormal:281390},
   {mbps:200, boost:400, promo:325397, normal:381840, safeBoost:500, safePromo:324342, safeNormal:403490},
@@ -833,7 +833,7 @@ function refreshPackageCards(){
       if(be) be.textContent = (!normal && p.mbps===20) ? "Speedboost up to 90 Mbps \u2022 VAS Drama Flix" : "Speedboost up to "+p.boost+" Mbps";
     } else if(jenis==="Fiber Safe"){
       if(pe) pe.textContent = rupiah(normal ? p.safeNormal : p.safePromo)+"/bln";
-      if(be) be.textContent = (!normal && p.mbps===20) ? "Speedboost up to 60 Mbps \u2022 VAS Drama Flix" : "Speedboost up to "+p.safeBoost+" Mbps";
+      if(be) be.textContent = (!normal && p.mbps===20) ? "Speedboost up to 90 Mbps \u2022 VAS Drama Flix" : "Speedboost up to "+p.safeBoost+" Mbps";
     } else {
       if(pe) pe.textContent = "HARGA BELUM DI UPDATE";
       if(be) be.textContent = "";
