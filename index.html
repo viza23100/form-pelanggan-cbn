@@ -455,7 +455,7 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
         <label><input type="radio" name="jenis" value="CBN Fiber Safe"><span class="opt">CBN Fiber Safe</span></label>
         <label><input type="radio" name="jenis" value="CBN Fiber Pro"><span class="opt">CBN Fiber Pro</span></label>
       </div>
-      <div class="hint" style="margin:-6px 0 12px">CBN Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). Harga CBN Fiber Safe &amp; CBN Fiber Pro belum diupdate — dikonfirmasi sales.</div>
+      <div class="hint" style="margin:-6px 0 12px">CBN Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). Harga Paket Normal CBN Fiber Safe sudah diupdate. Harga Promo CBN Fiber Safe &amp; CBN Fiber Pro belum diupdate — dikonfirmasi sales.</div>
       <label class="f">Kecepatan paket <span class="req">*</span></label>
       <div class="pkgs" id="pkgGrid"></div>
       <div class="err" id="err-paket">Pilih kecepatan paket.</div>
@@ -785,11 +785,11 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 "use strict";
 var WA_SALES = "6285155488613"; // WhatsApp Bisnis sales CBN Palembang
 var PACKAGES = [
-  {mbps:20,  boost:40,  promo:174381, normal:193140},
-  {mbps:100, boost:200, promo:204351, normal:226440, best:true},
-  {mbps:150, boost:300, promo:221612, normal:259740},
-  {mbps:200, boost:400, promo:325392, normal:381840},
-  {mbps:300, boost:500, promo:386502, normal:481740}
+  {mbps:20,  boost:40,  promo:174381, normal:193140, safeBoost:60,  safeNormal:214790},
+  {mbps:100, boost:200, promo:204351, normal:226440, safeBoost:250, safeNormal:248090, best:true},
+  {mbps:150, boost:300, promo:221612, normal:259740, safeBoost:350, safeNormal:281390},
+  {mbps:200, boost:400, promo:325392, normal:381840, safeBoost:500, safeNormal:403490},
+  {mbps:300, boost:500, promo:386502, normal:481740, safeBoost:600, safeNormal:503390}
 ];
 var $ = function(id){ return document.getElementById(id); };
 function val(id){ var e=$(id); return e ? e.value.trim() : ""; }
@@ -818,17 +818,26 @@ function chosenPrice(){
   var m = chosenMbps(), jenis = radio("jenis");
   for(var i=0;i<PACKAGES.length;i++) if(String(PACKAGES[i].mbps)===String(m)){
     if(jenis==="CBN Fiber") return radio("paketHarga")==="Normal" ? PACKAGES[i].normal : PACKAGES[i].promo;
+    if(jenis==="CBN Fiber Safe" && radio("paketHarga")==="Normal") return PACKAGES[i].safeNormal;
     return null;
   }
   return null;
 }
 function refreshPackageCards(){
-  var fiber = radio("jenis")==="CBN Fiber";
+  var jenis = radio("jenis"), normal = radio("paketHarga")==="Normal";
   PACKAGES.forEach(function(p){
     var pe=document.querySelector('[data-price="'+p.mbps+'"]');
     var be=document.querySelector('[data-boost="'+p.mbps+'"]');
-    if(pe) pe.textContent = fiber ? rupiah(radio("paketHarga")==="Normal" ? p.normal : p.promo)+"/bln" : "HARGA BELUM DI UPDATE";
-    if(be) be.textContent = fiber ? "Speedboost up to "+p.boost+" Mbps" : "";
+    if(jenis==="CBN Fiber"){
+      if(pe) pe.textContent = rupiah(normal ? p.normal : p.promo)+"/bln";
+      if(be) be.textContent = "Speedboost up to "+p.boost+" Mbps";
+    } else if(jenis==="CBN Fiber Safe" && normal){
+      if(pe) pe.textContent = rupiah(p.safeNormal)+"/bln";
+      if(be) be.textContent = "Speedboost up to "+p.safeBoost+" Mbps";
+    } else {
+      if(pe) pe.textContent = "HARGA BELUM DI UPDATE";
+      if(be) be.textContent = "";
+    }
   });
 }
 
@@ -901,7 +910,15 @@ function sync(){
     "300": {pemasangan:"429.000", paket:"Admin 5.000", tambahan:"PPN 11%",   services:"",        addOns:"", perangkat:"", lainnya:"", ppn:"", total:"481.740"}
   };
   var COSTS = radio("paketHarga")==="Normal" ? COSTS_NORMAL : COSTS_PROMO;
-  var cost = jenis==="CBN Fiber" ? (COSTS[String(mbps)] || null) : null;
+  var COSTS_SAFE_NORMAL = {
+    "20":  {pemasangan:"", paket:"", tambahan:"", services:"", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"214.790"},
+    "100": {pemasangan:"", paket:"", tambahan:"", services:"", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"248.090"},
+    "150": {pemasangan:"", paket:"", tambahan:"", services:"", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"281.390"},
+    "200": {pemasangan:"", paket:"", tambahan:"", services:"", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"403.490"},
+    "300": {pemasangan:"", paket:"", tambahan:"", services:"", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"503.390"}
+  };
+  var cost = jenis==="CBN Fiber" ? (COSTS[String(mbps)] || null)
+    : (jenis==="CBN Fiber Safe" && radio("paketHarga")==="Normal" ? (COSTS_SAFE_NORMAL[String(mbps)] || null) : null);
   setText("costPemasangan", cost ? cost.pemasangan : "");
   setText("costPaket", cost ? cost.paket : "");
   setText("costTambahan", cost ? cost.tambahan : "");
