@@ -935,6 +935,9 @@ function sync(){
   setText("costLainnya", cost ? cost.lainnya : "");
   setText("costPpn", cost ? cost.ppn : "");
   setText("costTotal", cost ? cost.total : "");
+  var mbpsNum = parseInt(mbps, 10) || 0;
+  $("addon1").checked = mbpsNum > 0 && mbpsNum <= 20;
+  $("addon2").checked = mbpsNum > 20;
   ck("ckAddon1", $("addon1").checked); ck("ckAddon2", $("addon2").checked); ck("ckAddon3", $("addon3").checked);
   ck("ckAddonLain", !!val("addonLain")); setText("sAddonLain", val("addonLain"));
   setText("sNamaPelanggan", val("nama"));
