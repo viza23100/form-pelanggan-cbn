@@ -455,7 +455,7 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
         <label><input type="radio" name="jenis" value="Fiber Safe"><span class="opt">Fiber Safe</span></label>
         <label><input type="radio" name="jenis" value="Fiber Pro"><span class="opt">Fiber Pro</span></label>
       </div>
-      <div class="hint" style="margin:-6px 0 12px">Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). Harga Paket Normal Fiber Safe sudah diupdate. Harga Promo Fiber Safe &amp; Fiber Pro belum diupdate — dikonfirmasi sales.</div>
+      <div class="hint" style="margin:-6px 0 12px">Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). Harga Fiber Safe sudah diupdate. Harga Fiber Pro belum diupdate — dikonfirmasi sales.</div>
       <label class="f">Kecepatan paket <span class="req">*</span></label>
       <div class="pkgs" id="pkgGrid"></div>
       <div class="err" id="err-paket">Pilih kecepatan paket.</div>
@@ -785,11 +785,11 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 "use strict";
 var WA_SALES = "6285155488613"; // WhatsApp Bisnis sales CBN Palembang
 var PACKAGES = [
-  {mbps:20,  boost:40,  promoBoost:90, promo:189366, normal:193140, safeBoost:60,  safeNormal:214790},
-  {mbps:100, boost:200, promo:204351, normal:226440, safeBoost:250, safeNormal:248090, best:true},
-  {mbps:150, boost:300, promo:221612, normal:259740, safeBoost:350, safeNormal:281390},
-  {mbps:200, boost:400, promo:325397, normal:381840, safeBoost:500, safeNormal:403490},
-  {mbps:300, boost:500, promo:386502, normal:481740, safeBoost:600, safeNormal:503390}
+  {mbps:20,  boost:40,  promoBoost:90, promo:189366, normal:193140, safeBoost:60,  safePromo:186702, safeNormal:214790},
+  {mbps:100, boost:200, promo:204351, normal:226440, safeBoost:250, safePromo:200022, safeNormal:248090, best:true},
+  {mbps:150, boost:300, promo:221612, normal:259740, safeBoost:350, safePromo:226662, safeNormal:281390},
+  {mbps:200, boost:400, promo:325397, normal:381840, safeBoost:500, safePromo:324342, safeNormal:403490},
+  {mbps:300, boost:500, promo:386502, normal:481740, safeBoost:600, safePromo:404262, safeNormal:503390}
 ];
 var $ = function(id){ return document.getElementById(id); };
 function val(id){ var e=$(id); return e ? e.value.trim() : ""; }
@@ -818,7 +818,7 @@ function chosenPrice(){
   var m = chosenMbps(), jenis = radio("jenis");
   for(var i=0;i<PACKAGES.length;i++) if(String(PACKAGES[i].mbps)===String(m)){
     if(jenis==="Fiber Home") return radio("paketHarga")==="Normal" ? PACKAGES[i].normal : PACKAGES[i].promo;
-    if(jenis==="Fiber Safe" && radio("paketHarga")==="Normal") return PACKAGES[i].safeNormal;
+    if(jenis==="Fiber Safe") return radio("paketHarga")==="Normal" ? PACKAGES[i].safeNormal : PACKAGES[i].safePromo;
     return null;
   }
   return null;
@@ -831,9 +831,9 @@ function refreshPackageCards(){
     if(jenis==="Fiber Home"){
       if(pe) pe.textContent = rupiah(normal ? p.normal : p.promo)+"/bln";
       if(be) be.textContent = (!normal && p.mbps===20) ? "Speedboost up to 90 Mbps \u2022 VAS Drama Flix" : "Speedboost up to "+p.boost+" Mbps";
-    } else if(jenis==="Fiber Safe" && normal){
-      if(pe) pe.textContent = rupiah(p.safeNormal)+"/bln";
-      if(be) be.textContent = "Speedboost up to "+p.safeBoost+" Mbps";
+    } else if(jenis==="Fiber Safe"){
+      if(pe) pe.textContent = rupiah(normal ? p.safeNormal : p.safePromo)+"/bln";
+      if(be) be.textContent = (!normal && p.mbps===20) ? "Speedboost up to 60 Mbps \u2022 VAS Drama Flix" : "Speedboost up to "+p.safeBoost+" Mbps";
     } else {
       if(pe) pe.textContent = "HARGA BELUM DI UPDATE";
       if(be) be.textContent = "";
@@ -917,8 +917,15 @@ function sync(){
     "200": {pemasangan:"", paket:"", tambahan:"", services:"", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"403.490"},
     "300": {pemasangan:"", paket:"", tambahan:"", services:"", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"503.390"}
   };
+  var COSTS_SAFE_PROMO = {
+    "20":  {pemasangan:"204.000", paket:"Disc 20%", tambahan:"Admin 5.000", services:"PPN 11%", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"186.702"},
+    "100": {pemasangan:"219.000", paket:"Disc 20%", tambahan:"Admin 5.000", services:"PPN 11%", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"200.022"},
+    "150": {pemasangan:"249.000", paket:"Disc 20%", tambahan:"Admin 5.000", services:"PPN 11%", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"226.662"},
+    "200": {pemasangan:"359.000", paket:"Disc 20%", tambahan:"Admin 5.000", services:"PPN 11%", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"324.342"},
+    "300": {pemasangan:"449.000", paket:"Disc 20%", tambahan:"Admin 5.000", services:"PPN 11%", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"404.262"}
+  };
   var cost = jenis==="Fiber Home" ? (COSTS[String(mbps)] || null)
-    : (jenis==="Fiber Safe" && radio("paketHarga")==="Normal" ? (COSTS_SAFE_NORMAL[String(mbps)] || null) : null);
+    : (jenis==="Fiber Safe" ? ((radio("paketHarga")==="Normal" ? COSTS_SAFE_NORMAL : COSTS_SAFE_PROMO)[String(mbps)] || null) : null);
   setText("costPemasangan", cost ? cost.pemasangan : "");
   setText("costPaket", cost ? cost.paket : "");
   setText("costTambahan", cost ? cost.tambahan : "");
