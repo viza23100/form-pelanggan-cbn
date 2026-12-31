@@ -785,10 +785,10 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
 "use strict";
 var WA_SALES = "6285155488613"; // WhatsApp Bisnis sales CBN Palembang
 var PACKAGES = [
-  {mbps:20,  boost:40,  promo:174381, normal:193140, safeBoost:60,  safeNormal:214790},
+  {mbps:20,  boost:40,  promoBoost:90, promo:189366, normal:193140, safeBoost:60,  safeNormal:214790},
   {mbps:100, boost:200, promo:204351, normal:226440, safeBoost:250, safeNormal:248090, best:true},
   {mbps:150, boost:300, promo:221612, normal:259740, safeBoost:350, safeNormal:281390},
-  {mbps:200, boost:400, promo:325392, normal:381840, safeBoost:500, safeNormal:403490},
+  {mbps:200, boost:400, promo:325397, normal:381840, safeBoost:500, safeNormal:403490},
   {mbps:300, boost:500, promo:386502, normal:481740, safeBoost:600, safeNormal:503390}
 ];
 var $ = function(id){ return document.getElementById(id); };
@@ -830,7 +830,7 @@ function refreshPackageCards(){
     var be=document.querySelector('[data-boost="'+p.mbps+'"]');
     if(jenis==="Fiber Home"){
       if(pe) pe.textContent = rupiah(normal ? p.normal : p.promo)+"/bln";
-      if(be) be.textContent = "Speedboost up to "+p.boost+" Mbps";
+      if(be) be.textContent = (!normal && p.mbps===20) ? "Speedboost up to 90 Mbps \u2022 VAS Drama Flix" : "Speedboost up to "+p.boost+" Mbps";
     } else if(jenis==="Fiber Safe" && normal){
       if(pe) pe.textContent = rupiah(p.safeNormal)+"/bln";
       if(be) be.textContent = "Speedboost up to "+p.safeBoost+" Mbps";
@@ -896,11 +896,11 @@ function sync(){
      paragraf kosong di antaranya (seperti contoh Fiber 20). Jadi nilai
      berikutnya langsung di baris bawahnya, bukan melompat mengikuti label. */
   var COSTS_PROMO = {
-    "20":  {pemasangan:"",        paket:"169.000",  tambahan:"Disc 10%",    services:"(152.100)", addOns:"Adm 5.000", perangkat:"PPN 11%", lainnya:"", ppn:"", total:"174.381"},
+    "20":  {pemasangan:"",        paket:"184.000",  tambahan:"Disc 10%",    services:"(165.600)", addOns:"Adm 5.000", perangkat:"PPN 11%", lainnya:"", ppn:"", total:"189.366"},
     "100": {pemasangan:"199.000", paket:"Disc 10%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"204.351"},
     "150": {pemasangan:"229.000", paket:"Disc 15%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"221.612"},
-    "200": {pemasangan:"339.000", paket:"Disc 10%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"325.392"},
-    "300": {pemasangan:"429.000", paket:"Disc 10%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"386.502"}
+    "200": {pemasangan:"339.000", paket:"Disc 15%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"325.397"},
+    "300": {pemasangan:"429.000", paket:"Disc 20%", tambahan:"Admin 5.000", services:"PPN 11%",  addOns:"",          perangkat:"",        lainnya:"", ppn:"", total:"386.502"}
   };
   var COSTS_NORMAL = {
     "20":  {pemasangan:"",        paket:"169.000",     tambahan:"Adm 5.000", services:"PPN 11%", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"193.140"},
