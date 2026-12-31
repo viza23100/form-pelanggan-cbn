@@ -451,11 +451,11 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
       <p class="sub">Minimal kontrak berlangganan 12 bulan. Harga paket CBN Fiber sudah termasuk paket Dens.TV, belum termasuk rental STB &amp; ONU.</p>
       <label class="f">Jenis layanan <span class="req">*</span></label>
       <div class="seg" style="margin-bottom:14px">
-        <label><input type="radio" name="jenis" value="CBN Fiber" checked><span class="opt">CBN Fiber</span></label>
-        <label><input type="radio" name="jenis" value="CBN Fiber Safe"><span class="opt">CBN Fiber Safe</span></label>
-        <label><input type="radio" name="jenis" value="CBN Fiber Pro"><span class="opt">CBN Fiber Pro</span></label>
+        <label><input type="radio" name="jenis" value="Fiber Home" checked><span class="opt">Fiber Home</span></label>
+        <label><input type="radio" name="jenis" value="Fiber Safe"><span class="opt">Fiber Safe</span></label>
+        <label><input type="radio" name="jenis" value="Fiber Pro"><span class="opt">Fiber Pro</span></label>
       </div>
-      <div class="hint" style="margin:-6px 0 12px">CBN Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). Harga Paket Normal CBN Fiber Safe sudah diupdate. Harga Promo CBN Fiber Safe &amp; CBN Fiber Pro belum diupdate — dikonfirmasi sales.</div>
+      <div class="hint" style="margin:-6px 0 12px">Fiber Safe termasuk Free Personal Cyber Insurance (AON &amp; Chubb). Harga Paket Normal Fiber Safe sudah diupdate. Harga Promo Fiber Safe &amp; Fiber Pro belum diupdate — dikonfirmasi sales.</div>
       <label class="f">Kecepatan paket <span class="req">*</span></label>
       <div class="pkgs" id="pkgGrid"></div>
       <div class="err" id="err-paket">Pilih kecepatan paket.</div>
@@ -599,12 +599,12 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
       <div class="cols">
         <div>
           <div class="bar">PILIHAN PAKET LAYANAN / SERVICE PACKAGE OPTIONS</div>
-          <div class="optline"><span class="ck" id="ckFiber"></span><b>CBN Fiber</b>
+          <div class="optline"><span class="ck" id="ckFiber"></span><b>Fiber Home</b>
             <span class="hand" id="sMbps1" style="display:inline-block;min-width:58px;border-bottom:1.5px dotted #7c8b9b;text-align:center"></span> Mbps</div>
-          <div class="optline"><span class="ck" id="ckSafe"></span><b>CBN Fiber Safe</b>
+          <div class="optline"><span class="ck" id="ckSafe"></span><b>Fiber Safe</b>
             <span class="hand" id="sMbps2" style="display:inline-block;min-width:58px;border-bottom:1.5px dotted #7c8b9b;text-align:center"></span> Mbps
             <div class="fine" style="margin-left:24px">paket termasuk Free Personal Cyber Insurance Supported by AON and Chubb</div></div>
-          <div class="optline"><span class="ck" id="ckPro"></span><b>CBN Fiber Pro</b>
+          <div class="optline"><span class="ck" id="ckPro"></span><b>Fiber Pro</b>
             <span class="hand" id="sMbps3" style="display:inline-block;min-width:58px;border-bottom:1.5px dotted #7c8b9b;text-align:center"></span> Mbps</div>
           <div class="fine" style="margin-top:4px">Minimal kontrak berlangganan 12 bulan. Penambahan layanan dan perangkat lainnya akan dikenakan biaya tambahan. Harga paket CBN Fiber sudah termasuk paket Dens.TV. Harga belum termasuk rental Dens.TV SmartBox dan ONU. Untuk keterangan lebih lanjut silakan mengunjungi: https://www.cbn.id/personal/support/terms-of-service.html</div>
           <div class="fine"><i>Minimum contract for 12 months. Additional services and devices will be charged. CBN Fiber package price includes Dens.TV package. Price not included Dens.TV SmartBox and ONU rental fee.</i></div>
@@ -817,8 +817,8 @@ function chosenMbps(){
 function chosenPrice(){
   var m = chosenMbps(), jenis = radio("jenis");
   for(var i=0;i<PACKAGES.length;i++) if(String(PACKAGES[i].mbps)===String(m)){
-    if(jenis==="CBN Fiber") return radio("paketHarga")==="Normal" ? PACKAGES[i].normal : PACKAGES[i].promo;
-    if(jenis==="CBN Fiber Safe" && radio("paketHarga")==="Normal") return PACKAGES[i].safeNormal;
+    if(jenis==="Fiber Home") return radio("paketHarga")==="Normal" ? PACKAGES[i].normal : PACKAGES[i].promo;
+    if(jenis==="Fiber Safe" && radio("paketHarga")==="Normal") return PACKAGES[i].safeNormal;
     return null;
   }
   return null;
@@ -828,10 +828,10 @@ function refreshPackageCards(){
   PACKAGES.forEach(function(p){
     var pe=document.querySelector('[data-price="'+p.mbps+'"]');
     var be=document.querySelector('[data-boost="'+p.mbps+'"]');
-    if(jenis==="CBN Fiber"){
+    if(jenis==="Fiber Home"){
       if(pe) pe.textContent = rupiah(normal ? p.normal : p.promo)+"/bln";
       if(be) be.textContent = "Speedboost up to "+p.boost+" Mbps";
-    } else if(jenis==="CBN Fiber Safe" && normal){
+    } else if(jenis==="Fiber Safe" && normal){
       if(pe) pe.textContent = rupiah(p.safeNormal)+"/bln";
       if(be) be.textContent = "Speedboost up to "+p.safeBoost+" Mbps";
     } else {
@@ -888,10 +888,10 @@ function sync(){
   ck("ckPria", radio("gender")==="Pria"); ck("ckWanita", radio("gender")==="Wanita");
   ck("ckPemilik", radio("status")==="Pemilik"); ck("ckPenyewa", radio("status")==="Penyewa");
   var jenis=radio("jenis"), mbps=chosenMbps();
-  ck("ckFiber", jenis==="CBN Fiber"); ck("ckSafe", jenis==="CBN Fiber Safe"); ck("ckPro", jenis==="CBN Fiber Pro");
-  setText("sMbps1", jenis==="CBN Fiber"?mbps:"");
-  setText("sMbps2", jenis==="CBN Fiber Safe"?mbps:"");
-  setText("sMbps3", jenis==="CBN Fiber Pro"?mbps:"");
+  ck("ckFiber", jenis==="Fiber Home"); ck("ckSafe", jenis==="Fiber Safe"); ck("ckPro", jenis==="Fiber Pro");
+  setText("sMbps1", jenis==="Fiber Home"?mbps:"");
+  setText("sMbps2", jenis==="Fiber Safe"?mbps:"");
+  setText("sMbps3", jenis==="Fiber Pro"?mbps:"");
   /* Nilai rincian biaya ditulis berurutan rapat antar baris, tanpa baris/
      paragraf kosong di antaranya (seperti contoh Fiber 20). Jadi nilai
      berikutnya langsung di baris bawahnya, bukan melompat mengikuti label. */
@@ -917,8 +917,8 @@ function sync(){
     "200": {pemasangan:"", paket:"", tambahan:"", services:"", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"403.490"},
     "300": {pemasangan:"", paket:"", tambahan:"", services:"", addOns:"", perangkat:"", lainnya:"", ppn:"", total:"503.390"}
   };
-  var cost = jenis==="CBN Fiber" ? (COSTS[String(mbps)] || null)
-    : (jenis==="CBN Fiber Safe" && radio("paketHarga")==="Normal" ? (COSTS_SAFE_NORMAL[String(mbps)] || null) : null);
+  var cost = jenis==="Fiber Home" ? (COSTS[String(mbps)] || null)
+    : (jenis==="Fiber Safe" && radio("paketHarga")==="Normal" ? (COSTS_SAFE_NORMAL[String(mbps)] || null) : null);
   setText("costPemasangan", cost ? cost.pemasangan : "");
   setText("costPaket", cost ? cost.paket : "");
   setText("costTambahan", cost ? cost.tambahan : "");
@@ -1348,7 +1348,7 @@ $("modalReset").addEventListener("click",function(e){ if(e.target===this) this.c
 $("btnConfirmReset").addEventListener("click",function(){
   $("modalReset").classList.remove("open");
   panelInput.reset();
-  document.querySelector('input[name="jenis"][value="CBN Fiber"]').checked=true;
+  document.querySelector('input[name="jenis"][value="Fiber Home"]').checked=true;
   document.querySelector('input[name="paketHarga"][value="Promo"]').checked=true;
   $("btnClearSigSales").click();
   $("btnClearSigUser").click();
