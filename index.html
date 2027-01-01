@@ -441,8 +441,8 @@ input.bad,textarea.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(211,58,
       <p class="sub">Harga kecepatan di menu berikutnya dan perincian biaya di lembar form mengikuti pilihan ini.</p>
       <label class="f">Jenis paket <span class="req">*</span></label>
       <div class="seg">
-        <label><input type="radio" name="paketHarga" value="Promo" checked><span class="opt">Paket Promo</span></label>
-        <label><input type="radio" name="paketHarga" value="Normal"><span class="opt">Paket Normal</span></label>
+        <label><input type="radio" name="paketHarga" value="Promo"><span class="opt">Paket Promo</span></label>
+        <label><input type="radio" name="paketHarga" value="Normal" checked><span class="opt">Paket Normal</span></label>
       </div>
     </section>
 
@@ -805,7 +805,7 @@ PACKAGES.forEach(function(p){
   lab.innerHTML =
     '<input type="radio" name="paket" value="'+p.mbps+'">' +
     '<span class="opt"><span class="mbps">'+p.mbps+' <small>Mbps</small></span>' +
-    '<span class="price" data-price="'+p.mbps+'" style="display:block">'+rupiah(p.promo)+'/bln</span>' +
+    '<span class="price" data-price="'+p.mbps+'" style="display:block">'+rupiah(p.normal)+'/bln</span>' +
     '<span class="boost" data-boost="'+p.mbps+'" style="display:block">Speedboost up to '+p.boost+' Mbps</span></span>';
   pkgGrid.appendChild(lab);
 });
@@ -1359,7 +1359,7 @@ $("btnConfirmReset").addEventListener("click",function(){
   $("modalReset").classList.remove("open");
   panelInput.reset();
   document.querySelector('input[name="jenis"][value="Fiber Home"]').checked=true;
-  document.querySelector('input[name="paketHarga"][value="Promo"]').checked=true;
+  document.querySelector('input[name="paketHarga"][value="Normal"]').checked=true;
   $("btnClearSigSales").click();
   $("btnClearSigUser").click();
   setDefaultTanggal();
